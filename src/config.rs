@@ -6,6 +6,7 @@ use serde::Deserialize;
 use std::path::Path;
 
 use crate::hooks::Hooks;
+use crate::view::ViewCommands;
 
 use log::{debug, trace};
 
@@ -22,6 +23,10 @@ pub struct ConfigFile {
     pub keep_status_bar: Option<bool>,
     /// Whether to print the remaining time.
     pub print_time: Option<bool>,
+    /// Whether to show a big countdown.
+    pub big: Option<bool>,
+    /// Programs that draw the big countdown.
+    pub view: Option<ViewCommands>,
     /// Commands to run when a session starts and ends.
     #[serde(default)]
     pub hooks: Hooks,

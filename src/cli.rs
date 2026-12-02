@@ -25,6 +25,10 @@ pub struct Cli {
     #[arg(short = 'p', long)]
     pub print_time: bool,
 
+    /// Show a big countdown, drawn by the `[view]` command, when run from a terminal
+    #[arg(short = 'b', long, conflicts_with = "print_time")]
+    pub big: bool,
+
     /// Path to the configuration file
     #[arg(short = 'c', long)]
     pub config: Option<String>,

@@ -9,6 +9,7 @@ mod hooks;
 mod notification;
 mod notification_interface;
 mod timer;
+mod view;
 
 use clap::{CommandFactory, Parser};
 use cli::{Cli, Commands};

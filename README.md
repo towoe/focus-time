@@ -48,6 +48,7 @@ $ focus-time 20m
 ```
 
 To change the default behaviour the following options are available:
+- `-b, --big`: Show a big countdown, see [Big countdown](#big-countdown)
 - `-c, --config`: Path to configuration file
 - `-l, --log-level`: Log level (error, warn, info, debug, trace)
 - `-n, --no-notification`: Disable timer-end notification
@@ -65,6 +66,7 @@ duration = "30m"
 no-notification = false
 keep-status-bar = false
 print-time = false
+big = false
 ```
 
 ### Hooks
@@ -83,6 +85,33 @@ For example, to switch do-not-disturb on an Android phone through a
 start = ["curl -fsS 'https://trigger.macrodroid.com/<device-id>/dnd?state=true'"]
 end = ["curl -fsS 'https://trigger.macrodroid.com/<device-id>/dnd?state=false'"]
 ```
+
+## Big countdown
+
+With `-b` (or `big = true`), the remaining time fills the terminal, drawn by a
+program you set in the `[view]` table. It only shows when focus-time runs in a
+terminal, so `big = true` is safe for sessions started from a keybinding, and it
+replaces `--print-time`.
+
+For example, with [tig](https://github.com/towoe/tig) 0.1.1 or later:
+
+```toml
+big = true
+
+[view]
+command = ["tig", "timer", "--locked", "--start", "{seconds}"]
+paused = ["tig", "timer", "--locked", "--paused", "{seconds}"]
+```
+
+`{seconds}` becomes the remaining whole seconds in any argument. focus-time
+keeps the time: `command` must count down from `{seconds}`, and every
+`focus-time toggle-pause` ends the program with `SIGTERM` and starts the
+matching command again. `paused` is optional and shows the frozen time; without
+it, a pause leaves only a line with the remaining time.
+
+When the program exits on its own, the session keeps running, and Enter in the
+same terminal shows the countdown again. Exit code 130, or dying from `SIGINT`,
+aborts the session like `Ctrl-C`.
 
 ## Controlling a running instance
 
