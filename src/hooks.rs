@@ -2,9 +2,10 @@
 //!
 //! The commands come from the `[hooks]` table of the config file and run through `sh -c`, so
 //! they can call anything, e.g. `curl` to switch do-not-disturb on another device. A failing or
-//! hanging hook only prints a warning and never stops the session.
+//! hanging hook never stops the session and stays off the terminal, which a big countdown may
+//! own: it is only logged as a warning (`-l warn`).
 
-use log::debug;
+use log::{debug, warn};
 use rustix::process::{kill_process_group, Pid, Signal};
 use serde::Deserialize;
 use std::process::Stdio;
@@ -48,7 +49,7 @@ async fn run_all(stage: &str, commands: &[String]) {
     for command in commands {
         debug!("Running {stage} hook `{command}`");
         if let Err(err) = run(command).await {
-            eprintln!("Warning: the {stage} hook `{command}` {err}");
+            warn!("The {stage} hook `{command}` {err}");
         }
     }
 }
@@ -61,8 +62,9 @@ async fn run(command: &str) -> Result<(), String> {
         .arg("-c")
         .arg(command)
         .stdin(Stdio::null())
-        // Responses like a webhook's `OK` would clutter the terminal; errors on stderr stay.
+        // Responses like a webhook's `OK` would clutter the terminal, and so would errors.
         .stdout(Stdio::null())
+        .stderr(Stdio::null())
         .process_group(0)
         .kill_on_drop(true)
         .spawn()
