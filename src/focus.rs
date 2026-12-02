@@ -242,9 +242,9 @@ impl Focus {
             let (new_tx, new_rx) = oneshot::channel();
             *self.tx.lock().unwrap() = Some(new_tx);
 
-            let current_duration = {
+            let (current_duration, paused) = {
                 let timer = self.timer.lock().unwrap();
-                timer.remaining()
+                (timer.remaining(), timer.is_paused())
             };
 
             if current_duration.is_zero() {
@@ -252,7 +252,8 @@ impl Focus {
             }
 
             tokio::select! {
-                _ = sleep(current_duration) => {
+                // Paused, the session waits for a resume, stop or Ctrl+C instead.
+                _ = sleep(current_duration), if !paused => {
                     break;
                 },
                 _ = tokio::signal::ctrl_c() => {
