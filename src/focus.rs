@@ -7,9 +7,11 @@ use crate::focus_interface::FocusTime;
 use crate::hooks::Hooks;
 use crate::notification_interface::NotificationInterface;
 use crate::timer::Timer;
+use crate::view::{View, ViewCommands, ViewEvent};
 
 use anyhow::Result;
 use regex::Regex;
+use std::io::IsTerminal;
 use std::time::Duration;
 use std::{
     collections::HashMap,
@@ -46,6 +48,8 @@ pub struct FocusConfig {
     keep_status_bar: bool,
     /// Whether to print the remaining time.
     print_time: bool,
+    /// Programs for the big countdown, set only when it is enabled.
+    view: Option<ViewCommands>,
     /// Commands to run when the session starts and ends.
     hooks: Hooks,
 }
@@ -62,11 +66,21 @@ pub struct FocusConfig {
 /// A `FocusConfig` struct containing the merged configuration.
 pub fn create_config(file_config: ConfigFile, args: Cli) -> anyhow::Result<FocusConfig> {
     let duration = get_duration(&args.duration, &file_config.duration)?;
+    let view = if args.big || file_config.big.unwrap_or(false) {
+        let view = file_config.view.ok_or_else(|| {
+            anyhow::anyhow!("The big countdown needs a `[view]` command in the config file")
+        })?;
+        view.validate()?;
+        Some(view)
+    } else {
+        None
+    };
     Ok(FocusConfig {
         duration,
         no_notification: args.no_notification || file_config.no_notification.unwrap_or(false),
         keep_status_bar: args.keep_status_bar || file_config.keep_status_bar.unwrap_or(false),
         print_time: args.print_time || file_config.print_time.unwrap_or(false),
+        view,
         hooks: file_config.hooks,
     })
 }
@@ -207,14 +221,20 @@ impl Focus {
         }
         let start_hooks = self.config.hooks.spawn_start();
 
-        if self.config.print_time {
+        let _dbus_conn = self.start_dbus_service().await?;
+
+        // Started from a keybinding there is no terminal to draw in.
+        let in_terminal = std::io::stdin().is_terminal() && std::io::stdout().is_terminal();
+        let mut view = View::new(self.config.view.clone().filter(|_| in_terminal));
+        view.show(self.config.duration, false).await;
+
+        // The view owns the terminal, so it replaces the printed time.
+        if self.config.print_time && !view.is_shown() {
             let timer_clone = Arc::clone(&self.timer);
             tokio::spawn(async move {
                 crate::timer::print_remaining_time_with_pause(timer_clone).await;
             });
         }
-
-        let _dbus_conn = self.start_dbus_service().await?;
 
         let mut timer_aborted: Option<Signal> = None;
 
@@ -242,6 +262,27 @@ impl Focus {
                     debug!("\nReceived Ctrl+C, starting cleanup...");
                     break;
                 },
+                event = view.wait() => {
+                    match event {
+                        ViewEvent::Interrupted => {
+                            let timer = self.timer.lock().unwrap();
+                            timer_aborted = Some(Signal::CtrlC);
+                            println!("Focus timer aborted at: {}", *timer);
+                            debug!("Ctrl+C in the view, starting cleanup...");
+                            break;
+                        },
+                        ViewEvent::Closed => {
+                            println!("Countdown closed; press Enter to show it again.");
+                        },
+                        ViewEvent::Reopen => {
+                            let (remaining, paused) = {
+                                let timer = self.timer.lock().unwrap();
+                                (timer.remaining(), timer.is_paused())
+                            };
+                            view.reopen(remaining, paused).await;
+                        },
+                    }
+                },
                 signal = new_rx => {
                     match signal {
                         Ok(Signal::Dbus) => {
@@ -250,9 +291,13 @@ impl Focus {
                             break;
                         },
                         Ok(Signal::TogglePause) => {
-                            let mut timer = self.timer.lock().unwrap();
-                            timer.toggle_pause();
-                            debug!("Timer pause toggled: paused = {}", timer.is_paused());
+                            let (remaining, paused) = {
+                                let mut timer = self.timer.lock().unwrap();
+                                timer.toggle_pause();
+                                debug!("Timer pause toggled: paused = {}", timer.is_paused());
+                                (timer.remaining(), timer.is_paused())
+                            };
+                            view.show(remaining, paused).await;
                         },
                         Ok(Signal::CtrlC) => {
                             // This case should not happen, as we handle Ctrl+C above.
@@ -266,6 +311,8 @@ impl Focus {
                 },
             }
         }
+        view.stop().await;
+
         // Make sure the cursor is shown. Should not be a problem if it was not disabled.
         print!("\x1B[?25h"); // Show cursor
 
