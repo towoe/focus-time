@@ -58,10 +58,7 @@ pub fn load_from_file(cli_config: &Option<String>) -> anyhow::Result<ConfigFile>
         }
         config_path
     } else {
-        dirs::config_dir()
-            .ok_or_else(|| anyhow::anyhow!("Failed to get configuration directory"))?
-            .join("focus-time")
-            .join("config.toml")
+        crate::dirs::config_file()
     };
     debug!("Using config file `{config_path:?}`");
 

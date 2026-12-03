@@ -143,7 +143,7 @@ Focus timer stopped.
 On macOS, the timer, the big countdown, the `[hooks]` and the end notification
 work. Focus Time doesn't switch Focus modes or hide the menu bar there, so run a
 Shortcut from the hooks instead. The config file lives in
-`~/Library/Application Support/focus-time/config.toml`:
+`~/.config/focus-time/config.toml`, as on Linux:
 
 ```toml
 [hooks]
