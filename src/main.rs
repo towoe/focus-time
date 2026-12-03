@@ -2,6 +2,7 @@ mod bar;
 mod cli;
 mod client;
 mod config;
+mod desktop;
 mod dnd;
 mod focus;
 mod focus_interface;
