@@ -5,6 +5,7 @@ mod cli;
 mod client;
 mod config;
 mod desktop;
+mod dirs;
 #[cfg(target_os = "linux")]
 mod dnd;
 mod focus;
