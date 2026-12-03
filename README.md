@@ -138,6 +138,23 @@ $ focus-time stop
 Focus timer stopped.
 ```
 
+## macOS
+
+On macOS, the timer, the big countdown, the `[hooks]` and the end notification
+work. Focus Time doesn't switch Focus modes or hide the menu bar there, so run a
+Shortcut from the hooks instead. The config file lives in
+`~/Library/Application Support/focus-time/config.toml`:
+
+```toml
+[hooks]
+start = ["shortcuts run 'Turn On Do Not Disturb'"]
+end = ["shortcuts run 'Turn Off Do Not Disturb'"]
+```
+
+`focus-time status`, `toggle-pause` and `stop` talk to the running session over
+D-Bus, which is Linux only; end a session on macOS with `Ctrl-C`. The
+`-s, --keep-status-bar` option has no effect there.
+
 ## Integration
 
 To integrate Focus Time with Sway, you can bind keys to start a 25-minute focus

@@ -1,13 +1,19 @@
+#[cfg(target_os = "linux")]
 mod bar;
 mod cli;
+#[cfg(target_os = "linux")]
 mod client;
 mod config;
 mod desktop;
+#[cfg(target_os = "linux")]
 mod dnd;
 mod focus;
+#[cfg(target_os = "linux")]
 mod focus_interface;
 mod hooks;
+#[cfg(target_os = "linux")]
 mod notification;
+#[cfg(target_os = "linux")]
 mod notification_interface;
 mod timer;
 mod view;
@@ -56,7 +62,12 @@ async fn main() -> anyhow::Result<()> {
                 let name = cmd.get_name().to_string();
                 clap_complete::generate(shell, &mut cmd, name, &mut std::io::stdout());
             }
+            #[cfg(target_os = "linux")]
             _ => client::handle_command(command).await?,
+            #[cfg(not(target_os = "linux"))]
+            _ => anyhow::bail!(
+                "This command talks to the running session over D-Bus, which needs Linux"
+            ),
         }
     } else {
         focus::new(args)?.run().await?;
