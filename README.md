@@ -151,6 +151,22 @@ start = ["shortcuts run 'Turn On Do Not Disturb'"]
 end = ["shortcuts run 'Turn Off Do Not Disturb'"]
 ```
 
+Each table can list several commands. Put them all in one `[hooks]` table, since
+TOML rejects a second one, and they run in the order given. To also use the
+MacroDroid webhook from [Hooks](#hooks), add it to the same arrays:
+
+```toml
+[hooks]
+start = [
+    "shortcuts run 'Turn On Do Not Disturb'",
+    "curl -fsS 'https://trigger.macrodroid.com/<device-id>/dnd?state=true'",
+]
+end = [
+    "shortcuts run 'Turn Off Do Not Disturb'",
+    "curl -fsS 'https://trigger.macrodroid.com/<device-id>/dnd?state=false'",
+]
+```
+
 `focus-time status`, `toggle-pause` and `stop` talk to the running session over
 D-Bus, which is Linux only; end a session on macOS with `Ctrl-C`. The
 `-s, --keep-status-bar` option has no effect there.
