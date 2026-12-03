@@ -1,25 +1,19 @@
-use crate::bar::Bar;
 use crate::cli::Cli;
 use crate::config::{self, ConfigFile};
-use crate::dnd::Dnd;
+use crate::desktop::{self, Desktop};
 use crate::focus;
 use crate::focus_interface::FocusTime;
 use crate::hooks::Hooks;
-use crate::notification_interface::NotificationInterface;
 use crate::timer::Timer;
 use crate::view::{View, ViewCommands, ViewEvent};
 
 use anyhow::Result;
 use regex::Regex;
 use std::io::IsTerminal;
+use std::sync::{Arc, LazyLock, Mutex};
 use std::time::Duration;
-use std::{
-    collections::HashMap,
-    sync::{Arc, LazyLock, Mutex},
-};
 use tokio::sync::oneshot;
 use tokio::time::sleep;
-use zbus::zvariant::Value;
 use zbus::Connection;
 
 use log::{debug, error, info, trace};
@@ -199,26 +193,9 @@ impl Focus {
     ///
     /// A `Result` indicating the success or failure of the operation.
     pub async fn run(&self) -> Result<()> {
-        // Initialize the interfaces
-        let session = Connection::session().await?;
-        let mut dnd = Dnd::connect(&session).await?;
-        let mut bar = if self.config.keep_status_bar {
-            None
-        } else {
-            let bar = Bar::connect().await?;
-            if bar.is_none() {
-                eprintln!(
-                    "Warning: can't hide the status bar without Sway or a running Waybar, leaving it visible"
-                );
-            }
-            bar
-        };
-
-        // Set the tools to the desired state
-        dnd.enable().await?;
-        if let Some(bar) = &mut bar {
-            bar.hide().await?;
-        }
+        // Initialize the interfaces, then set them to the desired state
+        let mut desktop = Desktop::connect(self.config.keep_status_bar).await?;
+        desktop.enable().await?;
         let start_hooks = self.config.hooks.spawn_start();
 
         let _dbus_conn = self.start_dbus_service().await?;
@@ -286,12 +263,12 @@ impl Focus {
                 },
                 signal = new_rx => {
                     match signal {
-                        Ok(Signal::Dbus) => {
+                                                Ok(Signal::Dbus) => {
                             timer_aborted = Some(Signal::Dbus);
                             debug!("\nReceived D-Bus stop signal, starting cleanup...");
                             break;
                         },
-                        Ok(Signal::TogglePause) => {
+                                                Ok(Signal::TogglePause) => {
                             let (remaining, paused) = {
                                 let mut timer = self.timer.lock().unwrap();
                                 timer.toggle_pause();
@@ -318,30 +295,20 @@ impl Focus {
         print!("\x1B[?25h"); // Show cursor
 
         // Restore the tools and notify the user
-        dnd.restore().await?;
-
-        if let Some(bar) = &mut bar {
-            bar.restore().await?;
-        }
+        desktop.restore().await?;
         if let Err(err) = start_hooks.await {
             eprintln!("Warning: the start hooks didn't finish: {err}");
         }
         self.config.hooks.run_end().await;
 
-        let mut hints = HashMap::new();
-        hints.insert("urgency", &Value::U8(2));
+        let stopped_remotely = timer_aborted == Some(Signal::Dbus);
 
-        if timer_aborted == Some(Signal::Dbus)
-            || (!self.config.no_notification && timer_aborted.is_none())
-        {
-            let notify = NotificationInterface::new().await?;
-            let _ = notify
-                .notify(
-                    "Focus time over",
-                    &format!("{}", *self.timer.lock().unwrap()),
-                    hints,
-                )
-                .await?;
+        if stopped_remotely || (!self.config.no_notification && timer_aborted.is_none()) {
+            desktop::notify_end(
+                "Focus time over",
+                &format!("{}", *self.timer.lock().unwrap()),
+            )
+            .await?;
         }
 
         Ok(())
