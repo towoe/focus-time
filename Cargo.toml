@@ -13,8 +13,11 @@ log = "0.4.34"
 regex = "1.13.1"
 rustix = { version = "1.1.6", features = ["event", "process"] }
 serde = { version = "1.0.229", features = ["derive"] }
-swayipc-async = "3.0.0"
 
 tokio = { version = "1.54.1", features = ["full"] }
 toml = "1.1.8"
+
+# D-Bus and Sway only exist on Linux; swayipc-async also doesn't build on macOS.
+[target.'cfg(target_os = "linux")'.dependencies]
+swayipc-async = "3.0.0"
 zbus = "5.19.0"

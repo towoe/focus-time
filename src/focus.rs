@@ -2,6 +2,7 @@ use crate::cli::Cli;
 use crate::config::{self, ConfigFile};
 use crate::desktop::{self, Desktop};
 use crate::focus;
+#[cfg(target_os = "linux")]
 use crate::focus_interface::FocusTime;
 use crate::hooks::Hooks;
 use crate::timer::Timer;
@@ -14,6 +15,7 @@ use std::sync::{Arc, LazyLock, Mutex};
 use std::time::Duration;
 use tokio::sync::oneshot;
 use tokio::time::sleep;
+#[cfg(target_os = "linux")]
 use zbus::Connection;
 
 use log::{debug, error, info, trace};
@@ -22,10 +24,12 @@ use log::{debug, error, info, trace};
 #[derive(PartialEq)]
 pub enum Signal {
     /// Signal for D-Bus interruption.
+    #[cfg(target_os = "linux")]
     Dbus,
     /// Signal for Ctrl+C interruption.
     CtrlC,
     /// Signal for pausing/resuming the timer.
+    #[cfg(target_os = "linux")]
     TogglePause,
 }
 
@@ -198,6 +202,7 @@ impl Focus {
         desktop.enable().await?;
         let start_hooks = self.config.hooks.spawn_start();
 
+        #[cfg(target_os = "linux")]
         let _dbus_conn = self.start_dbus_service().await?;
 
         // Started from a keybinding there is no terminal to draw in.
@@ -263,12 +268,14 @@ impl Focus {
                 },
                 signal = new_rx => {
                     match signal {
-                                                Ok(Signal::Dbus) => {
+                        #[cfg(target_os = "linux")]
+                        Ok(Signal::Dbus) => {
                             timer_aborted = Some(Signal::Dbus);
                             debug!("\nReceived D-Bus stop signal, starting cleanup...");
                             break;
                         },
-                                                Ok(Signal::TogglePause) => {
+                        #[cfg(target_os = "linux")]
+                        Ok(Signal::TogglePause) => {
                             let (remaining, paused) = {
                                 let mut timer = self.timer.lock().unwrap();
                                 timer.toggle_pause();
@@ -301,7 +308,10 @@ impl Focus {
         }
         self.config.hooks.run_end().await;
 
+        #[cfg(target_os = "linux")]
         let stopped_remotely = timer_aborted == Some(Signal::Dbus);
+        #[cfg(not(target_os = "linux"))]
+        let stopped_remotely = false;
 
         if stopped_remotely || (!self.config.no_notification && timer_aborted.is_none()) {
             desktop::notify_end(
@@ -326,6 +336,7 @@ impl Focus {
     /// # Client example
     ///
     /// $ busctl --user call org.towoe.FocusTime /org/towoe/FocusTime org.towoe.FocusTime GetRemainingTime
+    #[cfg(target_os = "linux")]
     async fn start_dbus_service(&self) -> Result<Connection> {
         debug!("Starting D-Bus service");
         let conn = Connection::session().await?;
