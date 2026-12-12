@@ -324,7 +324,8 @@ impl Focus {
     /// Starts a D-Bus service that provides a FocusTime interface.
     /// This interface can be used to query the remaining time of the focus timer.
     /// The service is registered under the name `org.towoe.FocusTime`.
-    /// The interface provides a method `get_remaining_time` that returns the remaining time in HH:MM:SS format.
+    /// The interface provides `GetRemainingTime` in HH:MM:SS format, and `GetRemainingSecs` and
+    /// `GetDurationSecs` in whole seconds.
     ///
     /// # Returns
     ///

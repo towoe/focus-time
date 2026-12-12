@@ -25,6 +25,16 @@ impl FocusTime {
         timer.remaining_str_fixed_format()
     }
 
+    /// Returns the remaining time of the focus session in whole seconds.
+    pub async fn get_remaining_secs(&self) -> u64 {
+        self.timer.lock().unwrap().remaining().as_secs()
+    }
+
+    /// Returns the full length of the focus session in whole seconds.
+    pub async fn get_duration_secs(&self) -> u64 {
+        self.timer.lock().unwrap().duration().as_secs()
+    }
+
     /// Retrieves the current pause state of the timer.
     ///
     /// # Returns
