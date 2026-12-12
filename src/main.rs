@@ -4,6 +4,7 @@ mod cli;
 #[cfg(target_os = "linux")]
 mod client;
 mod config;
+mod control;
 mod desktop;
 mod dirs;
 #[cfg(target_os = "linux")]

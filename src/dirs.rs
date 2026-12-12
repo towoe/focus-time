@@ -12,3 +12,13 @@ pub fn config_file() -> PathBuf {
         Err(_) => PathBuf::from("focus-time").join("config.toml"),
     }
 }
+
+/// The control socket of a running session: `<runtime dir>/focus-time.sock`.
+pub fn socket_file() -> PathBuf {
+    // macOS has no runtime dir; its `TMPDIR` is per user and private.
+    let dir = choose_base_strategy()
+        .ok()
+        .and_then(|strategy| strategy.runtime_dir())
+        .unwrap_or_else(std::env::temp_dir);
+    dir.join("focus-time.sock")
+}

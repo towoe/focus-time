@@ -37,11 +37,11 @@ impl FocusTime {
 
     /// Stops the focus timer by sending an abort signal.
     ///
-    /// This method locks the mutex, takes the sender if available, and sends an `AbortSignal::Dbus`.
+    /// This method locks the mutex, takes the sender if available, and sends a `Signal::Remote`.
     pub async fn stop_timer(&self) {
         let mut tx_lock = self.tx.lock().unwrap();
         if let Some(tx) = tx_lock.take() {
-            let _ = tx.send(Signal::Dbus);
+            let _ = tx.send(Signal::Remote);
         }
     }
 

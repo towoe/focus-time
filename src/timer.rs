@@ -55,7 +55,6 @@ impl Timer {
     }
 
     /// Pauses the timer if it's running.
-    #[cfg(target_os = "linux")]
     pub fn pause(&mut self) {
         if !self.is_paused {
             self.paused_time = self.start.elapsed();
@@ -64,7 +63,6 @@ impl Timer {
     }
 
     /// Resumes the timer if it's paused.
-    #[cfg(target_os = "linux")]
     pub fn resume(&mut self) {
         if self.is_paused {
             self.start = Instant::now() - self.paused_time;
@@ -73,13 +71,17 @@ impl Timer {
     }
 
     /// Toggles the timer between paused and running states.
-    #[cfg(target_os = "linux")]
     pub fn toggle_pause(&mut self) {
         if self.is_paused {
             self.resume();
         } else {
             self.pause();
         }
+    }
+
+    /// Returns the full length of the session.
+    pub fn duration(&self) -> Duration {
+        self.duration
     }
 
     /// Returns whether the timer is currently paused.
