@@ -116,8 +116,8 @@ aborts the session like `Ctrl-C`.
 
 ## Controlling a running instance
 
-When the application is running, you can control it using subcommands. This is
-achieved by communicating with the running instance over its D-Bus interface.
+When the application is running, you can control it using subcommands. They
+talk to the running instance over its control socket, on Linux and macOS.
 
 - `focus-time status`: Show the remaining time and pause state.
 - `focus-time toggle-pause`: Toggle the pause state of the timer.
@@ -137,6 +137,19 @@ $ focus-time status
 $ focus-time stop
 Focus timer stopped.
 ```
+
+The socket is `$XDG_RUNTIME_DIR/focus-time.sock`, or `$TMPDIR/focus-time.sock`
+on macOS, and only one session can run at a time. Other programs, like a status
+bar, can send it one JSON line and read the reply, here on macOS:
+
+```sh
+$ echo '{"cmd":"status"}' | nc -U "$TMPDIR/focus-time.sock"
+{"remaining_secs":872,"duration_secs":1500,"paused":false}
+```
+
+The other requests are `{"cmd":"stop"}` and `{"cmd":"toggle-pause"}`, which
+reply `{"ok":true}`; a failed request replies `{"error":"..."}`. On Linux, the
+session also keeps its D-Bus interface `org.towoe.FocusTime`.
 
 ## macOS
 
@@ -167,9 +180,7 @@ end = [
 ]
 ```
 
-`focus-time status`, `toggle-pause` and `stop` talk to the running session over
-D-Bus, which is Linux only; end a session on macOS with `Ctrl-C`. The
-`-s, --keep-status-bar` option has no effect there.
+The `-s, --keep-status-bar` option has no effect there.
 
 ## Integration
 

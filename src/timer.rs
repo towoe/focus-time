@@ -124,9 +124,7 @@ impl Timer {
     /// A string representing the remaining time in HH:MM:SS format.
     #[cfg(target_os = "linux")]
     pub fn remaining_str_fixed_format(&self) -> String {
-        let (h, m, s) = self.remaining_time_parts();
-        debug!("Remaining time: {}:{}:{}", h, m, s);
-        format!("{h:02}:{m:02}:{s:02}")
+        fixed_format(self.remaining())
     }
 
     /// Formats the remaining time as an adapted format string.
@@ -149,6 +147,12 @@ impl Timer {
             (0, 0, _) => format!("{:02}:{:02}", 0, s),
         }
     }
+}
+
+/// Formats `duration` as `HH:MM:SS`, cutting off parts of a second.
+pub fn fixed_format(duration: Duration) -> String {
+    let secs = duration.as_secs();
+    format!("{:02}:{:02}:{:02}", secs / 3600, secs / 60 % 60, secs % 60)
 }
 
 impl std::fmt::Display for Timer {
