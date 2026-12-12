@@ -1,46 +1,37 @@
+//! The subcommands that control a running session through its control socket.
+
+use std::time::Duration;
+
+use anyhow::{bail, Result};
+
 use crate::cli::Commands;
-use anyhow::Result;
-use zbus::Connection;
-
-use zbus::proxy;
-
-#[proxy(
-    interface = "org.towoe.FocusTime",
-    default_service = "org.towoe.FocusTime",
-    default_path = "/org/towoe/FocusTime"
-)]
-pub trait FocusTimer {
-    fn get_remaining_time(&self) -> zbus::Result<String>;
-    fn get_paused(&self) -> zbus::Result<bool>;
-    fn stop_timer(&self) -> zbus::Result<()>;
-    fn toggle_pause(&self) -> zbus::Result<()>;
-}
+use crate::control::{self, Reply, Request};
+use crate::timer;
 
 pub async fn handle_command(command: Commands) -> Result<()> {
-    let connection = Connection::session().await?;
-    let proxy = FocusTimerProxy::new(&connection).await?;
+    let request = match command {
+        Commands::Stop => Request::Stop,
+        Commands::TogglePause => Request::TogglePause,
+        Commands::Status => Request::Status,
+        // Handled in `main.rs` without a session.
+        Commands::Completions { .. } => return Ok(()),
+    };
 
-    match command {
-        Commands::Stop => {
-            proxy.stop_timer().await?;
-            println!("Focus timer stopped.");
-        }
-        Commands::TogglePause => {
-            proxy.toggle_pause().await?;
-            println!("Focus timer toggled pause.");
-        }
-        Commands::Status => {
-            let time = proxy.get_remaining_time().await?;
-            let paused = proxy.get_paused().await?;
-            if paused {
+    match control::request(&request).await? {
+        Reply::Error { error } => bail!(error),
+        Reply::Status(status) => {
+            let time = timer::fixed_format(Duration::from_secs(status.remaining_secs));
+            if status.paused {
                 println!("{time} (paused)");
             } else {
                 println!("{time}");
             }
         }
-        Commands::Completions { .. } => {
-            // This is handled in main.rs and should not be reached here.
-        }
+        Reply::Ok { .. } => match request {
+            Request::Stop => println!("Focus timer stopped."),
+            Request::TogglePause => println!("Focus timer toggled pause."),
+            Request::Status => {}
+        },
     }
 
     Ok(())

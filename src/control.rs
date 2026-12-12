@@ -105,6 +105,31 @@ impl Drop for Control {
     }
 }
 
+/// Sends `request` to the running session and returns its reply.
+pub async fn request(request: &Request) -> Result<Reply> {
+    let path = dirs::socket_file();
+    let stream = match UnixStream::connect(&path).await {
+        Ok(stream) => stream,
+        Err(err)
+            if matches!(
+                err.kind(),
+                ErrorKind::NotFound | ErrorKind::ConnectionRefused
+            ) =>
+        {
+            bail!("No focus session running")
+        }
+        Err(err) => return Err(err).with_context(|| format!("Connecting to {}", path.display())),
+    };
+    let (read, mut write) = stream.into_split();
+    let mut out = serde_json::to_string(request)?;
+    out.push('\n');
+    write.write_all(out.as_bytes()).await?;
+
+    let mut line = String::new();
+    BufReader::new(read).read_line(&mut line).await?;
+    Ok(serde_json::from_str(&line)?)
+}
+
 /// Reads one request from `stream` and writes the reply.
 async fn answer(
     stream: UnixStream,
