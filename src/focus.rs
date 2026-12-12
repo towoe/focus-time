@@ -1,5 +1,6 @@
 use crate::cli::Cli;
 use crate::config::{self, ConfigFile};
+use crate::control::Control;
 use crate::desktop::{self, Desktop};
 use crate::focus;
 #[cfg(target_os = "linux")]
@@ -23,13 +24,11 @@ use log::{debug, error, info, trace};
 /// Represents the possible signals that can abort the focus timer.
 #[derive(PartialEq)]
 pub enum Signal {
-    /// Signal for D-Bus interruption.
-    #[cfg(target_os = "linux")]
-    Dbus,
+    /// Stop request from another process, over D-Bus or the control socket.
+    Remote,
     /// Signal for Ctrl+C interruption.
     CtrlC,
     /// Signal for pausing/resuming the timer.
-    #[cfg(target_os = "linux")]
     TogglePause,
 }
 
@@ -197,6 +196,9 @@ impl Focus {
     ///
     /// A `Result` indicating the success or failure of the operation.
     pub async fn run(&self) -> Result<()> {
+        // First, so a second session fails before it touches the desktop.
+        let _control = Control::serve(Arc::clone(&self.timer), Arc::clone(&self.tx)).await?;
+
         // Initialize the interfaces, then set them to the desired state
         let mut desktop = Desktop::connect(self.config.keep_status_bar).await?;
         desktop.enable().await?;
@@ -268,13 +270,11 @@ impl Focus {
                 },
                 signal = new_rx => {
                     match signal {
-                        #[cfg(target_os = "linux")]
-                        Ok(Signal::Dbus) => {
-                            timer_aborted = Some(Signal::Dbus);
-                            debug!("\nReceived D-Bus stop signal, starting cleanup...");
+                        Ok(Signal::Remote) => {
+                            timer_aborted = Some(Signal::Remote);
+                            debug!("\nReceived remote stop signal, starting cleanup...");
                             break;
                         },
-                        #[cfg(target_os = "linux")]
                         Ok(Signal::TogglePause) => {
                             let (remaining, paused) = {
                                 let mut timer = self.timer.lock().unwrap();
@@ -308,10 +308,7 @@ impl Focus {
         }
         self.config.hooks.run_end().await;
 
-        #[cfg(target_os = "linux")]
-        let stopped_remotely = timer_aborted == Some(Signal::Dbus);
-        #[cfg(not(target_os = "linux"))]
-        let stopped_remotely = false;
+        let stopped_remotely = timer_aborted == Some(Signal::Remote);
 
         if stopped_remotely || (!self.config.no_notification && timer_aborted.is_none()) {
             desktop::notify_end(
