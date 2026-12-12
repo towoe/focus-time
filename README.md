@@ -17,14 +17,15 @@ with a warning and leaves the bar alone.
 ## Installation
 
 To install Focus Time, you need to have Rust and Cargo installed on your
-system, see the [Rust docs](https://www.rust-lang.org/tools/install).
+system, see the [Rust docs](https://www.rust-lang.org/tools/install), and
+[just](https://github.com/casey/just).
 
 Clone the repository and build the project:
 
 ```sh
 $ git clone https://github.com/towoe/focus-time.git
 $ cd focus-time
-$ cargo install --path .
+$ just install
 ```
 
 The binary will be installed to `~/.cargo/bin/`. Make sure this directory is in
