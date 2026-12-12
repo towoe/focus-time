@@ -190,6 +190,24 @@ end = [
 
 The `-s, --keep-status-bar` option has no effect there.
 
+### OmniWM bar
+
+[`contrib/omniwm/focus-time`](contrib/omniwm/focus-time) is a widget for
+[OmniWM](https://github.com/OmniNull/OmniWM)'s workspace bar. It shows the
+remaining time while a session runs, dimmed while paused, and a click toggles
+the pause. Its provider reads the [control socket](#controlling-a-running-instance)
+once a second.
+
+```sh
+$ just install-omniwm          # into the `default` shell profile
+$ just install-omniwm lake     # into another profile
+```
+
+Then add `"focus-time"` to a bar lane in `~/.config/omniwm/shell/shell.luau`, or
+pick it under **Settings > Styles & Widgets > Bar**, and approve its provider
+when OmniWM asks. A changed `provider.pl` needs approval again. The widget uses
+the profile's `lib/look`, which the bundled styles provide.
+
 ## Integration
 
 To integrate Focus Time with Sway, you can bind keys to start a 25-minute focus
