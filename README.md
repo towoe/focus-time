@@ -148,8 +148,15 @@ $ echo '{"cmd":"status"}' | nc -U "$TMPDIR/focus-time.sock"
 ```
 
 The other requests are `{"cmd":"stop"}` and `{"cmd":"toggle-pause"}`, which
-reply `{"ok":true}`; a failed request replies `{"error":"..."}`. On Linux, the
-session also keeps its D-Bus interface `org.towoe.FocusTime`.
+reply `{"ok":true}`; a failed request replies `{"error":"..."}`.
+
+On Linux, the session also serves the D-Bus interface `org.towoe.FocusTime`,
+with the same values from `GetRemainingSecs`, `GetDurationSecs` and `GetPaused`:
+
+```sh
+$ busctl --user call org.towoe.FocusTime /org/towoe/FocusTime org.towoe.FocusTime GetRemainingSecs
+t 872
+```
 
 ## macOS
 
