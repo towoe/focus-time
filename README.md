@@ -5,7 +5,8 @@ effectively. It allows you to set a time in which notifications are disabled and
 the status bar is hidden. It pauses notifications in
 [SwayNC](https://github.com/ErikReider/SwayNotificationCenter/) or
 [dunst](https://dunst-project.org/), whichever is running. When the session
-ends, do-not-disturb returns to the state it had before.
+ends, do-not-disturb returns to the state it had before. Without either, the
+session runs with a warning and leaves notifications on.
 
 The status bar is hidden through [Sway](https://github.com/swaywm/sway/) when it
 runs, and otherwise through [Waybar](https://github.com/Alexays/Waybar) directly,

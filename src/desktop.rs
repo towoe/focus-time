@@ -20,16 +20,24 @@ use zbus::{zvariant::Value, Connection};
 /// The desktop state that a session changes and restores.
 #[cfg(target_os = "linux")]
 pub struct Desktop {
-    dnd: Dnd,
+    dnd: Option<Dnd>,
     bar: Option<Bar>,
 }
 
 #[cfg(target_os = "linux")]
 impl Desktop {
     /// Connects to the notification daemon and, unless `keep_status_bar` is set, the status bar.
+    ///
+    /// Without a supported notification daemon the session runs anyway, with a warning.
     pub async fn connect(keep_status_bar: bool) -> Result<Self> {
         let session = Connection::session().await?;
-        let dnd = Dnd::connect(&session).await?;
+        let dnd = match Dnd::connect(&session).await {
+            Ok(dnd) => Some(dnd),
+            Err(e) => {
+                eprintln!("Warning: {e:#}, leaving notifications on");
+                None
+            }
+        };
         let bar = if keep_status_bar {
             None
         } else {
@@ -46,7 +54,9 @@ impl Desktop {
 
     /// Turns do-not-disturb on and hides the status bar.
     pub async fn enable(&mut self) -> Result<()> {
-        self.dnd.enable().await?;
+        if let Some(dnd) = &mut self.dnd {
+            dnd.enable().await?;
+        }
         if let Some(bar) = &mut self.bar {
             bar.hide().await?;
         }
@@ -55,7 +65,9 @@ impl Desktop {
 
     /// Brings do-not-disturb and the status bar back to their state before [`Desktop::enable`].
     pub async fn restore(&mut self) -> Result<()> {
-        self.dnd.restore().await?;
+        if let Some(dnd) = &mut self.dnd {
+            dnd.restore().await?;
+        }
         if let Some(bar) = &mut self.bar {
             bar.restore().await?;
         }
