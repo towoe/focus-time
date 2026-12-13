@@ -153,11 +153,12 @@ The other requests are `{"cmd":"stop"}` and `{"cmd":"toggle-pause"}`, which
 reply `{"ok":true}`; a failed request replies `{"error":"..."}`.
 
 On Linux, the session also serves the D-Bus interface `org.towoe.FocusTime`,
-with the same values from `GetRemainingSecs`, `GetDurationSecs` and `GetPaused`:
+with the same values from `GetRemainingSecs`, `GetDurationSecs` and `GetPaused`,
+or all three at once from `GetStatus`:
 
 ```sh
-$ busctl --user call org.towoe.FocusTime /org/towoe/FocusTime org.towoe.FocusTime GetRemainingSecs
-t 872
+$ busctl --user call org.towoe.FocusTime /org/towoe/FocusTime org.towoe.FocusTime GetStatus
+ttb 872 1500 false
 ```
 
 ## macOS
