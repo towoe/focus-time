@@ -1,4 +1,6 @@
-# Build, check and install focus-time.
+# Build, check, install and run focus-time.
+
+set positional-arguments
 
 # OmniWM's shell config; it doesn't follow `XDG_CONFIG_HOME`.
 omniwm_shell := home_directory() / ".config/omniwm/shell"
@@ -11,9 +13,9 @@ default:
 build:
     cargo build --release
 
-# Check formatting, lint with warnings as errors, and run the tests.
+# Check format, lints and tests, as CI does.
 check:
-    cargo fmt --check
+    cargo fmt --all -- --check
     cargo clippy --all-targets -- -D warnings
     cargo test
 
@@ -21,7 +23,17 @@ check:
 install:
     cargo install --path .
 
-# Install the OmniWM bar widget into the shell profile `profile`.
+# Format the code.
+[group("dev")]
+fmt:
+    cargo fmt --all
+
+# Run a session with debug logs and `args`.
+[group("dev")]
+run *args="5s":
+    cargo run -- -l debug "$@"
+
+# Install the OmniWM bar widget in `profile`.
 [group("omniwm")]
 install-omniwm profile="default":
     mkdir -p "{{ omniwm_shell }}/{{ profile }}/widgets/focus-time"
