@@ -161,6 +161,35 @@ $ busctl --user call org.towoe.FocusTime /org/towoe/FocusTime org.towoe.FocusTim
 ttb 872 1500 false
 ```
 
+## Waybar module
+
+[`contrib/waybar/focus-time.sh`](contrib/waybar/focus-time.sh) feeds a Waybar
+`custom` module with the remaining time from the D-Bus `GetStatus`. Without a
+session it prints empty text, which hides the module.
+
+```sh
+$ just install-waybar    # into ~/.config/waybar/scripts
+```
+
+Then add `"custom/focus-time"` to a module list in Waybar's config, and the
+module itself:
+
+```jsonc
+"custom/focus-time": {
+    "exec": "~/.config/waybar/scripts/focus-time.sh",
+    "return-type": "json",
+    "interval": 1,
+    "format": "{text}",
+    "on-click": "focus-time toggle-pause",
+    "on-click-right": "focus-time stop"
+}
+```
+
+Its `alt` and CSS class are `running` or `paused`, for `format-icons` or a
+style such as `#custom-focus-time.paused { opacity: 0.5; }`, and `percentage`
+is how much of the session has passed. A session hides Waybar, so the module
+shows only with `-s` or `keep-status-bar = true`.
+
 ## macOS
 
 On macOS, the timer, the big countdown, the `[hooks]` and the end notification
