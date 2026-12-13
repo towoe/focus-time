@@ -179,16 +179,31 @@ module itself:
     "exec": "~/.config/waybar/scripts/focus-time.sh",
     "return-type": "json",
     "interval": 1,
-    "format": "{text}",
+    "format": "{icon} {text}",
+    "hide-empty-text": true,
+    "format-icons": { "running": "\uf2f2", "paused": "\uf28b" },
     "on-click": "focus-time toggle-pause",
     "on-click-right": "focus-time stop"
 }
 ```
 
-Its `alt` and CSS class are `running` or `paused`, for `format-icons` or a
-style such as `#custom-focus-time.paused { opacity: 0.5; }`, and `percentage`
-is how much of the session has passed. A session hides Waybar, so the module
-shows only with `-s` or `keep-status-bar = true`.
+The icons are Font Awesome's stopwatch and circle-pause, picked by the `alt`
+value, `running` or `paused`. The same value is the module's CSS class, so the
+style can set the two states apart:
+
+```css
+#custom-focus-time.running {
+    font-weight: bold;
+}
+
+#custom-focus-time.paused {
+    opacity: 0.5;
+}
+```
+
+`percentage` is how much of the session has passed, for a list of
+`format-icons`. A session hides Waybar, so the module shows only with `-s` or
+`keep-status-bar = true`.
 
 ## macOS
 
