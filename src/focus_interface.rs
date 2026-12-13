@@ -35,6 +35,17 @@ impl FocusTime {
         self.timer.lock().unwrap().duration().as_secs()
     }
 
+    /// Returns the remaining and full seconds and the pause state, read together.
+    #[zbus(out_args("remaining_secs", "duration_secs", "paused"))]
+    pub async fn get_status(&self) -> (u64, u64, bool) {
+        let timer = self.timer.lock().unwrap();
+        (
+            timer.remaining().as_secs(),
+            timer.duration().as_secs(),
+            timer.is_paused(),
+        )
+    }
+
     /// Retrieves the current pause state of the timer.
     ///
     /// # Returns
