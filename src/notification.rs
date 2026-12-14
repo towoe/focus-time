@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use zbus::{proxy, zvariant::Value};
+use zbus::{proxy, Variant};
 
 /// A trait representing the D-Bus interface for desktop notifications.
 ///
@@ -36,7 +36,7 @@ pub trait Notifications {
         summary: &str,
         body: &str,
         actions: &[&str],
-        hints: HashMap<&str, &Value<'_>>,
+        hints: HashMap<&str, &Variant<'_>>,
         expire_timeout: i32,
     ) -> zbus::Result<u32>;
 
