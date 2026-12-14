@@ -1,7 +1,7 @@
 // src/notification_interface.rs
 use crate::notification::NotificationsProxy;
 use std::collections::HashMap;
-use zbus::zvariant::Value;
+use zbus::Variant;
 use zbus::{Connection, Result};
 
 /// A struct representing the notification interface.
@@ -39,7 +39,7 @@ impl NotificationInterface {
         &self,
         summary: &str,
         body: &str,
-        hints: HashMap<&str, &Value<'_>>,
+        hints: HashMap<&str, &Variant<'_>>,
     ) -> Result<u32> {
         self.proxy
             .notify(

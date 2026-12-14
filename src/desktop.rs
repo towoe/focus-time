@@ -15,7 +15,7 @@ use crate::notification_interface::NotificationInterface;
 #[cfg(target_os = "linux")]
 use std::collections::HashMap;
 #[cfg(target_os = "linux")]
-use zbus::{zvariant::Value, Connection};
+use zbus::{Connection, Variant};
 
 /// The desktop state that a session changes and restores.
 #[cfg(target_os = "linux")]
@@ -98,7 +98,7 @@ impl Desktop {
 #[cfg(target_os = "linux")]
 pub async fn notify_end(summary: &str, body: &str) -> Result<()> {
     let mut hints = HashMap::new();
-    hints.insert("urgency", &Value::U8(2));
+    hints.insert("urgency", &Variant::U8(2));
     let notify = NotificationInterface::new().await?;
     let _ = notify.notify(summary, body, hints).await?;
     Ok(())
