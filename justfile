@@ -26,6 +26,11 @@ check:
 install:
     cargo install --path .
 
+# Lint the non-Linux code for macOS, as CI does.
+[group("lint")]
+check-macos:
+    cargo clippy --all-targets --target aarch64-apple-darwin -- -D warnings
+
 # Format the code.
 [group("dev")]
 fmt:
