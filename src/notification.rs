@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use zbus::{proxy, Variant};
+use zbus::{Variant, proxy};
 
 /// A trait representing the D-Bus interface for desktop notifications.
 ///

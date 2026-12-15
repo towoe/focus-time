@@ -7,7 +7,7 @@ use std::fs;
 
 use anyhow::Result;
 use log::debug;
-use rustix::process::{kill_process, Pid, Signal};
+use rustix::process::{Pid, Signal, kill_process};
 
 pub struct Waybar {
     /// Processes toggled by [`Waybar::hide`]; a Waybar started later is left alone.

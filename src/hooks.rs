@@ -6,7 +6,7 @@
 //! own: it is only logged as a warning (`-l warn`).
 
 use log::{debug, warn};
-use rustix::process::{kill_process_group, Pid, Signal};
+use rustix::process::{Pid, Signal, kill_process_group};
 use serde::Deserialize;
 use std::process::Stdio;
 use std::time::Duration;
