@@ -30,7 +30,8 @@ $ just install
 ```
 
 The binary will be installed to `~/.cargo/bin/`. Make sure this directory is in
-your `PATH` environment variable.
+your `PATH` environment variable. `just install` also writes the completions for
+your `$SHELL`, see [Completions](#completions).
 
 ## Usage
 
@@ -274,15 +275,22 @@ binds {
 }
 ```
 
-## Shell Completion
+## Completions
 
-`focus-time` can generate completion scripts for various shells. Use the
-`completions` subcommand to generate a script for your shell.
-
-For example, to generate completions for Zsh, you can run:
+`just install` writes the completions for your `$SHELL`. To write them for
+another shell:
 
 ```sh
-$ focus-time completions zsh > _focus-time
+$ just completions bash   # or zsh, fish
 ```
 
-Store the file `_focus-time` in the appropriate location.
+They go where each shell loads them from, under `$XDG_DATA_HOME` or
+`~/.local/share`:
+
+| Shell | File |
+| ----- | ---- |
+| zsh   | `zsh/functions/Completion/_focus-time`, add the directory to your `fpath` |
+| bash  | `bash-completion/completions/focus-time`, or under `$BASH_COMPLETION_USER_DIR` |
+| fish  | `fish/vendor_completions.d/focus-time.fish` |
+
+For other shells, `focus-time completions <shell>` prints the script.
