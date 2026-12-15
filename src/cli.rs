@@ -1,4 +1,4 @@
-use clap::{Parser, Subcommand};
+use clap::{CommandFactory, Parser, Subcommand};
 
 /// Command line interface for the wait command
 #[derive(Parser)]
@@ -47,10 +47,27 @@ pub enum Commands {
     /// Get the status of the timer
     Status,
     /// Generate shell completions
-    #[command(hide = true)]
     Completions {
         /// The shell to generate completions for
         #[arg(value_enum)]
         shell: clap_complete::Shell,
     },
+}
+
+/// Prints the completion script for `shell`, without `completions` and `help`.
+///
+/// Builds a copy of the command tree, since clap's generators ignore `hide`.
+pub fn print_completions(shell: clap_complete::Shell) {
+    let full = Cli::command();
+    let mut cmd = clap::Command::new(env!("CARGO_BIN_NAME"))
+        .version(env!("CARGO_PKG_VERSION"))
+        .disable_help_subcommand(true)
+        .args(full.get_arguments().cloned())
+        .subcommands(
+            full.get_subcommands()
+                .filter(|c| c.get_name() != "completions")
+                .cloned(),
+        );
+    let name = env!("CARGO_BIN_NAME");
+    clap_complete::generate(shell, &mut cmd, name, &mut std::io::stdout());
 }

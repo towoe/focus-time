@@ -19,7 +19,7 @@ mod notification_interface;
 mod timer;
 mod view;
 
-use clap::{CommandFactory, Parser};
+use clap::Parser;
 use cli::{Cli, Commands};
 
 use env_logger::Env;
@@ -48,6 +48,10 @@ async fn main() -> anyhow::Result<()> {
 
     // Parse command line arguments
     let args = Cli::parse();
+    if let Some(Commands::Completions { shell }) = args.command {
+        cli::print_completions(shell);
+        return Ok(());
+    }
 
     // Initialize the logger with the specified log level from the command line arguments
     env_logger::Builder::from_env(Env::default().default_filter_or(&args.log_level)).init();
@@ -57,14 +61,7 @@ async fn main() -> anyhow::Result<()> {
 
     // Handle subcommands or start the focus timer
     if let Some(command) = args.command {
-        match command {
-            Commands::Completions { shell } => {
-                let mut cmd = cli::Cli::command();
-                let name = cmd.get_name().to_string();
-                clap_complete::generate(shell, &mut cmd, name, &mut std::io::stdout());
-            }
-            _ => client::handle_command(command).await?,
-        }
+        client::handle_command(command).await?;
     } else {
         focus::new(args)?.run().await?;
     }
