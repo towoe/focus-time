@@ -20,6 +20,7 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy, rustfmt
+          targets: aarch64-apple-darwin
 
       - name: Rust Cache
         uses: swatinem/rust-cache@v2
@@ -29,6 +30,10 @@ jobs:
 
       - name: Clippy
         run: cargo clippy --all-targets -- -D warnings
+
+      # Lints the code behind `cfg(not(target_os = "linux"))`; no macOS runner needed.
+      - name: Clippy for macOS
+        run: cargo clippy --all-targets --target aarch64-apple-darwin -- -D warnings
 
       - name: Run tests
         run: cargo test --verbose
