@@ -1,7 +1,7 @@
 //! dunst, paused through its `org.dunstproject.cmd0` D-Bus interface.
 
 use anyhow::Result;
-use zbus::{proxy, proxy::CacheProperties, Connection};
+use zbus::{Connection, proxy, proxy::CacheProperties};
 
 #[proxy(
     interface = "org.dunstproject.cmd0",

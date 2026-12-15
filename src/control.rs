@@ -6,7 +6,7 @@ use std::os::unix::fs::PermissionsExt;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
-use anyhow::{bail, Context, Result};
+use anyhow::{Context, Result, bail};
 use log::{debug, warn};
 use serde::{Deserialize, Serialize};
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
@@ -68,7 +68,7 @@ impl Control {
         }
         match std::fs::remove_file(&path) {
             Err(err) if err.kind() != ErrorKind::NotFound => {
-                return Err(err).with_context(|| format!("Removing {}", path.display()))
+                return Err(err).with_context(|| format!("Removing {}", path.display()));
             }
             _ => {}
         }

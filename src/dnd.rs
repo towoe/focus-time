@@ -3,10 +3,10 @@
 mod dunst;
 mod swaync;
 
-use anyhow::{anyhow, bail, Context, Result};
+use anyhow::{Context, Result, anyhow, bail};
 use log::debug;
 use std::time::Duration;
-use zbus::{fdo::DBusProxy, names::BusName, Connection};
+use zbus::{Connection, fdo::DBusProxy, names::BusName};
 
 use crate::notification::NotificationsProxy;
 use dunst::Dunst;

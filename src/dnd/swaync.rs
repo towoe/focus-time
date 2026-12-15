@@ -1,7 +1,7 @@
 //! SwayNC, controlled over its control-center D-Bus interface.
 
 use anyhow::{Context, Result};
-use zbus::{proxy, Connection};
+use zbus::{Connection, proxy};
 
 #[proxy(
     interface = "org.erikreider.swaync.cc",

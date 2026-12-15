@@ -9,14 +9,14 @@
 use std::os::fd::AsFd;
 use std::os::unix::process::ExitStatusExt;
 use std::process::{ExitStatus, Stdio};
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use log::{debug, warn};
-use rustix::event::{poll, PollFd, PollFlags, Timespec};
+use rustix::event::{PollFd, PollFlags, Timespec, poll};
 use rustix::io::Errno;
-use rustix::process::{kill_process, Pid, Signal};
+use rustix::process::{Pid, Signal, kill_process};
 use serde::Deserialize;
 use tokio::process::{Child, Command};
 use tokio::task::JoinHandle;
@@ -300,9 +300,11 @@ mod tests {
     #[test]
     fn test_validate_rejects_empty() {
         assert!(commands("command = []").validate().is_err());
-        assert!(commands("command = [\"count\"]\npaused = []")
-            .validate()
-            .is_err());
+        assert!(
+            commands("command = [\"count\"]\npaused = []")
+                .validate()
+                .is_err()
+        );
         assert!(commands("command = [\"count\"]").validate().is_ok());
     }
 }

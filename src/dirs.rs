@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-use etcetera::{choose_base_strategy, BaseStrategy};
+use etcetera::{BaseStrategy, choose_base_strategy};
 
 /// The default config file: `<config home>/focus-time/config.toml`.
 pub fn config_file() -> PathBuf {
