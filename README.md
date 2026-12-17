@@ -97,14 +97,14 @@ program you set in the `[view]` table. It only shows when focus-time runs in a
 terminal, so `big = true` is safe for sessions started from a keybinding, and it
 replaces `--print-time`.
 
-For example, with [tig](https://github.com/towoe/tig) 0.1.1 or later:
+For example, with [tig](https://github.com/towoe/tigtog) 0.1.2 or later:
 
 ```toml
 big = true
 
 [view]
-command = ["tig", "timer", "--locked", "--start", "{seconds}"]
-paused = ["tig", "timer", "--locked", "--paused", "{seconds}"]
+command = ["tigtog", "timer", "--locked", "--start", "{seconds}"]
+paused = ["tigtog", "timer", "--locked", "--paused", "{seconds}"]
 ```
 
 `{seconds}` becomes the remaining whole seconds in any argument. focus-time
